@@ -3,11 +3,11 @@
 $currentPage = $_GET['page'] ?? 'dashboard';
 
 $menus = [
-    'dashboard' => ['label' => 'Dashboard', 'icon' => '▦'],
-    'kamera' => ['label' => 'Data Kamera', 'icon' => '📷'],
-    'pelanggan' => ['label' => 'Data Pelanggan', 'icon' => '♙'],
-    'transaksi' => ['label' => 'Transaksi & Pembayaran', 'icon' => '▤'],
-    'pengembalian' => ['label' => 'Pengembalian', 'icon' => '↩']
+    'dashboard'    => 'Dashboard',
+    'kamera'       => 'Data Kamera',
+    'pelanggan'    => 'Data Pelanggan',
+    'transaksi'    => 'Transaksi Sewa',
+    'pengembalian' => 'Pengembalian'
 ];
 ?>
 
@@ -19,44 +19,27 @@ $menus = [
     </div>
 
     <nav class="sidebar-navigation">
+
         <div class="menu-group">
-
-            <?php foreach ($menus as $key => $menu): ?>
-
+            <?php foreach ($menus as $key => $label): ?>
                 <a href="index.php?page=<?= $key ?>"
                    class="sidebar-link <?= $currentPage === $key ? 'active' : '' ?>">
-
-                    <span class="menu-icon">
-                        <?= $menu['icon'] ?>
-                    </span>
-
-                    <span><?= $menu['label'] ?></span>
-
+                    <?= $label ?>
                 </a>
-
             <?php endforeach; ?>
-
         </div>
 
         <div class="sidebar-bottom">
-
             <span class="menu-heading">AKUN</span>
 
-            <a href="#" class="sidebar-link">
-                <span class="menu-icon">♙</span>
-                <span>Profil</span>
-            </a>
-
-            <a href="#" class="sidebar-link">
-                <span class="menu-icon">⚙</span>
-                <span>Lainnya</span>
-            </a>
-
+            <a href="#" class="sidebar-link">Profil</a>
+            <a href="#" class="sidebar-link">Lainnya</a>
         </div>
+
     </nav>
 
     <div class="sidebar-footer">
-        CAMRENT - Administrasi Rental
+        CAMRENT · Admin
     </div>
 
 </aside>
