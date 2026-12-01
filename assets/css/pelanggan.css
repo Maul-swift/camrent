@@ -1,0 +1,285 @@
+/* HEADER PELANGGAN */
+.pelanggan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 35px;
+}
+
+.pelanggan-header h1 {
+    font-size: 25px;
+    color: #1E3153;
+    margin-bottom: 8px;
+}
+
+.pelanggan-header p {
+    color: #71809A;
+    font-size: 14px;
+}
+
+/* TOMBOL TAMBAH */
+.btn-primary {
+    background: #2878D0;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: #1768BD;
+}
+
+/* PENCARIAN */
+.pelanggan-search {
+    width: 480px;
+    max-width: 100%;
+    height: 44px;
+    background: white;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    margin-bottom: 28px;
+    color: #71809A;
+}
+
+.pelanggan-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding-left: 10px;
+    font-size: 14px;
+    color: #34445F;
+}
+
+/* KARTU DAFTAR PELANGGAN */
+.pelanggan-card {
+    background: white;
+    border-radius: 10px;
+    padding: 23px 24px 0;
+    min-height: 450px;
+}
+
+.pelanggan-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.pelanggan-card-header h2 {
+    font-size: 18px;
+    color: #29384E;
+}
+
+.pelanggan-card-header span {
+    color: #71809A;
+    font-size: 12px;
+}
+
+/* TABEL */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pelanggan-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.pelanggan-table th {
+    color: #71809A;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 12px 0 25px;
+}
+
+.pelanggan-table td {
+    padding: 24px 0;
+    border-bottom: 1px solid #E4EAF2;
+    color: #71809A;
+    font-size: 14px;
+}
+
+.pelanggan-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pelanggan-table th:last-child,
+.pelanggan-table td:last-child {
+    text-align: center;
+}
+
+.pelanggan-table .table-message td {
+    text-align: center;
+    padding: 60px 0;
+    border-bottom: none;
+    color: #8995A8;
+}
+
+.pelanggan-table tbody tr:not(.table-message):hover {
+    background: #F8FAFD;
+}
+
+/* NAMA PELANGGAN */
+.customer-name {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.customer-name strong {
+    color: #29384E;
+    font-size: 14px;
+}
+
+.customer-avatar {
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    background: #F0F3F7;
+    color: #63738D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* TOMBOL AKSI */
+.btn-action {
+    background: transparent;
+    border: none;
+    color: #2878D0;
+    font-weight: bold;
+    font-size: 17px;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.btn-action:hover {
+    background: #EDF4FC;
+}
+
+/* PAGINASI */
+.pelanggan-pager {
+    border-top: 1px solid #E4EAF2;
+    padding: 14px 0 18px;
+}
+
+.pelanggan-pager .pagination {
+    border: none;
+    background: transparent;
+}
+
+/* FORM DI DALAM DIALOG */
+.form-row {
+    margin-bottom: 16px;
+}
+
+.form-row label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #34445F;
+}
+
+/* PENYESUAIAN EASYUI */
+.window {
+    border-radius: 10px;
+    border-color: #E4EAF2;
+    box-shadow: 0 10px 30px rgba(30, 49, 83, 0.18);
+}
+
+.window .window-header {
+    background: #fff;
+    border-bottom: 1px solid #EDF0F5;
+    padding: 14px 20px;
+}
+
+.window .panel-title {
+    color: #1E3153;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.dialog-button {
+    background: #fff;
+    border-top: none;
+    padding: 4px 24px 20px;
+    text-align: right;
+}
+
+.dialog-button .l-btn {
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #D5DDE8;
+    margin-left: 8px;
+}
+
+.dialog-button .l-btn .l-btn-text {
+    color: #34445F;
+    font-size: 13px;
+    padding: 0 12px;
+    line-height: 32px;
+    height: 32px;
+}
+
+.dialog-button .l-btn:first-child {
+    background: #2878D0;
+    border-color: #2878D0;
+}
+
+.dialog-button .l-btn:first-child .l-btn-text {
+    color: #fff;
+    font-weight: 600;
+}
+
+.dialog-button .l-btn:first-child:hover {
+    background: #1768BD;
+}
+
+.textbox {
+    border-radius: 8px;
+}
+
+.textbox.textbox-focused,
+.textbox:hover {
+    border-color: #2878D0;
+}
+
+/* Mencegah .menu-icon milik EasyUI merusak ikon sidebar */
+.sidebar .menu-icon {
+    position: static;
+    left: auto;
+    top: auto;
+    margin-top: 0;
+    width: 18px;
+    height: auto;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .pelanggan-header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .pelanggan-card {
+        padding: 18px 15px;
+    }
+
+    .pelanggan-table {
+        min-width: 650px;
+    }
+}

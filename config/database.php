@@ -21,3 +21,12 @@ try {
 } catch (PDOException $e) {
     die('Koneksi database gagal: ' . $e->getMessage());
 }
+
+// Dipakai oleh API pelanggan (api/pelanggan/*.php)
+if (!function_exists('getDB')) {
+    function getDB(): PDO
+    {
+        global $pdo;
+        return $pdo;
+    }
+}

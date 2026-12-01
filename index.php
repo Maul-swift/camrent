@@ -26,7 +26,6 @@ $pageTitles = [
 $pageTitle = $pageTitles[$currentPage];
 
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -42,6 +41,13 @@ $pageTitle = $pageTitles[$currentPage];
     <!-- CSS KHUSUS DATA KAMERA -->
     <?php if ($currentPage === 'kamera'): ?>
         <link rel="stylesheet" href="assets/css/kamera.css?v=1">
+    <?php endif; ?>
+
+    <!-- CSS KHUSUS DATA PELANGGAN (EasyUI dimuat dulu agar bisa di-override) -->
+    <?php if ($currentPage === 'pelanggan'): ?>
+        <link rel="stylesheet" href="assets/easyui/themes/default/easyui.css">
+        <link rel="stylesheet" href="assets/easyui/themes/icon.css">
+        <link rel="stylesheet" href="assets/css/pelanggan.css?v=1">
     <?php endif; ?>
 
 </head>
@@ -80,6 +86,13 @@ $pageTitle = $pageTitles[$currentPage];
     <!-- JAVASCRIPT KHUSUS DATA KAMERA -->
     <?php if ($currentPage === 'kamera'): ?>
         <script src="assets/js/kamera.js?v=1"></script>
+    <?php endif; ?>
+
+    <!-- JAVASCRIPT KHUSUS DATA PELANGGAN (jQuery harus sebelum EasyUI) -->
+    <?php if ($currentPage === 'pelanggan'): ?>
+        <script src="assets/jquery/jquery.min.js"></script>
+        <script src="assets/easyui/jquery.easyui.min.js"></script>
+        <script src="assets/js/pelanggan.js?v=1"></script>
     <?php endif; ?>
 
 </body>
