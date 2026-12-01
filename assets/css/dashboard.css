@@ -1,0 +1,165 @@
+.dashboard-container {
+    padding: 24px 32px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+}
+
+.dashboard-header {
+    margin-bottom: 24px;
+}
+
+.dashboard-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+}
+
+.dashboard-subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Grid 5 Kartu Statistik */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.stat-card-highlight {
+    background-color: #eff6ff;
+    border-color: #dbeafe;
+}
+
+.stat-card-highlight .stat-label {
+    color: #3b669b;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.stat-value-primary {
+    font-size: 28px;
+    font-weight: 700;
+    color: #034987;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* Kartu Transaksi Terbaru */
+.recent-transactions-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.view-all-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0284c7;
+    text-decoration: none;
+}
+
+.view-all-link:hover {
+    text-decoration: underline;
+}
+
+/* Kustomisasi Tampilan jEasyUI DataGrid agar Modern & Bersih */
+.recent-transactions-card .datagrid-header {
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.recent-transactions-card .datagrid-header td {
+    border-right: none !important;
+    background: #ffffff !important;
+    padding: 10px 0 !important;
+}
+
+.recent-transactions-card .datagrid-header .datagrid-cell span {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+    letter-spacing: 0.5px;
+}
+
+.recent-transactions-card .datagrid-body td {
+    border-right: none !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding: 16px 0 !important;
+}
+
+.recent-transactions-card .datagrid-row-over {
+    background: #f8fafc !important;
+}
+
+.recent-transactions-card .datagrid-row-selected {
+    background: #eff6ff !important;
+}
+
+.trx-id {
+    font-weight: 700;
+    font-size: 14px;
+    color: #0f172a;
+}
+
+.trx-detail {
+    font-size: 14px;
+    color: #475569;
+}
+
+.trx-total {
+    font-weight: 700;
+    font-size: 14px;
+    color: #0f172a;
+}
+
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .stat-card-highlight {
+        grid-column: span 2;
+    }
+}
