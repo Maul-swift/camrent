@@ -1,0 +1,137 @@
+/* =========================================================
+   CAMRENT - TRANSAKSI SEWA
+   Styles are scoped to this page to avoid changing other UI.
+========================================================= */
+.transaction-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.transaction-heading h1{font-size:25px;color:#263a5b;margin:0 0 7px;font-weight:700;letter-spacing:-.35px}
+.transaction-heading p{font-size:12px;color:#8995a8;line-height:1.6}
+.heading-actions{display:flex;align-items:center;gap:12px}
+.transaction-status{font-size:10px;color:#687b94;white-space:nowrap}
+.transaction-status i{display:inline-block;width:7px;height:7px;background:#2bb879;border-radius:50%;margin-right:6px}
+.transaction-page{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start}
+.transaction-card{background:#fff;border:1px solid #edf1f6;border-radius:9px;padding:21px 20px;box-shadow:0 2px 8px rgba(35,57,86,.025);animation:camrentRise .28s ease both;transition:box-shadow .25s ease,transform .25s ease}
+.transaction-card:hover{box-shadow:0 7px 20px rgba(35,57,86,.055)}
+.customer-card{grid-column:1/-1}
+.camera-card,.rental-card,.payment-card{min-width:0}
+.card-heading{display:flex;align-items:center;gap:11px;margin-bottom:19px}
+.card-heading h2{font-size:13px;color:#263a5b;margin:0 0 4px;font-weight:700}
+.card-heading p{font-size:10px;color:#8b98ab;line-height:1.5}
+.card-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:none}
+.customer-icon{background:#eaf3ff;color:#2878d0}
+.camera-icon{background:#edf5f8;color:#497c92}
+.rental-icon{background:#f1efff;color:#7568c6}
+.payment-icon{background:#eaf8f1;color:#269565}
+.field-block{min-width:0}
+.field-block>label{display:block;font-size:10px;color:#61718a;font-weight:600;margin-bottom:7px}
+.required{color:#df6666}
+.field-hint{display:block;color:#98a4b4;font-size:9px;margin-top:6px;line-height:1.5}
+.customer-info{margin-top:13px;border:1px solid #edf1f6;background:#fafbfd;border-radius:7px;padding:13px 14px;min-height:57px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;transition:background .2s ease}
+.customer-info.empty-info{display:block}
+.info-placeholder{font-size:10px;color:#9aa5b4;padding:7px 0}
+.customer-data-label{font-size:9px;color:#98a4b4;margin-bottom:5px}
+.customer-data-value{font-size:10px;color:#354761;font-weight:600;overflow-wrap:anywhere}
+.camera-search-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.result-count{font-size:9px;color:#93a0b2;white-space:nowrap}
+.camera-grid{display:grid;grid-template-columns:1fr;gap:9px;max-height:430px;overflow:auto;padding:1px 3px 2px 1px}
+.camera-item{display:grid;grid-template-columns:43px minmax(0,1fr) 85px;gap:10px;align-items:center;border:1px solid #edf1f6;border-radius:7px;padding:10px;transition:border-color .2s ease,background .2s ease,transform .2s ease;animation:camrentFade .22s ease both}
+.camera-item:hover{border-color:#cfe1f6;background:#fbfdff;transform:translateY(-1px)}
+.camera-picture{width:42px;height:42px;border-radius:7px;background:#edf3f9;display:flex;align-items:center;justify-content:center;color:#334762}
+.camera-picture svg{width:27px;height:27px}
+.camera-description{min-width:0}
+.camera-description strong{display:block;font-size:10px;color:#344761;margin-bottom:4px;white-space:normal}
+.camera-description span{display:block;font-size:9px;color:#8492a6;margin-bottom:4px}
+.camera-description small{font-size:9px;color:#2878d0}
+.camera-stock{display:block;font-size:9px;color:#8b98aa;margin-top:4px}
+.camera-stock.empty{color:#d45e5e}
+.camera-action{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.camera-qty{width:100%;height:29px}
+.add-camera-button{border:0;border-radius:5px;background:#eaf3ff;color:#2878d0;font-size:9px;font-weight:700;padding:7px 6px;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.add-camera-button:hover{background:#dcecff}
+.add-camera-button:active{transform:scale(.97)}
+.add-camera-button:disabled{background:#f1f3f6;color:#aab2bf;cursor:not-allowed}
+.loading-state,.empty-state{padding:25px 10px;text-align:center;font-size:10px;color:#94a1b2}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #dce8f5;border-top-color:#2878d0;border-radius:50%;vertical-align:-3px;margin-right:6px;animation:camrentSpin .8s linear infinite}
+.date-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.duration-banner{margin-top:13px;padding:10px 12px;border-radius:6px;background:#f4f8fd;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#7d8ca1}
+.duration-banner strong{font-size:11px;color:#2878d0}
+.selected-heading{display:flex;justify-content:space-between;align-items:center;margin:20px 0 9px}
+.selected-heading h3{font-size:11px;color:#344761}
+.selected-heading span{font-size:9px;color:#94a0b0}
+.rental-total-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 2px 1px;margin-top:8px;border-top:1px solid #edf1f6}
+.rental-total-row span{display:block;font-size:10px;font-weight:700;color:#344761;margin-bottom:4px}
+.rental-total-row small{display:block;font-size:9px;color:#96a2b2}
+.rental-total-row>strong{font-size:17px;color:#18569b;white-space:nowrap}
+.payment-summary{background:#f6f8fb;border-radius:7px;padding:12px 13px;margin-bottom:16px}
+.payment-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0;font-size:10px;color:#78879c}
+.payment-line strong{font-size:10px;color:#40516a;font-weight:600}
+.deposit-line input{text-align:right}
+.payment-line:nth-child(3){border-top:1px solid #e8edf3;padding-top:10px;margin-top:11px;color:#344761;font-weight:700}
+.payment-line:nth-child(3) strong{font-size:13px;color:#18569b}
+.payment-fields{display:flex;flex-direction:column;gap:13px}
+.payment-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.balance-banner{display:flex;align-items:center;justify-content:space-between;background:#eef5ff;border-radius:6px;padding:11px 12px;color:#55708f;font-size:10px}
+.balance-banner strong{color:#18569b;font-size:14px}
+.payment-footnote{font-size:9px;line-height:1.6;color:#98a3b2;margin-top:12px}
+.payment-footnote code{font-size:9px;color:#65758d}
+.transaction-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 23px}
+.transaction-actions>div{display:flex;gap:9px}
+.primary-button,.secondary-button{height:39px;border-radius:6px;padding:0 16px;font-size:10px;font-weight:700;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.primary-button{border:1px solid #2878d0;background:#2878d0;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:15px;min-width:155px;box-shadow:0 2px 4px rgba(40,120,208,.12)}
+.primary-button:hover{background:#1f6dbf;box-shadow:0 4px 10px rgba(40,120,208,.18)}
+.primary-button:active,.secondary-button:active{transform:translateY(1px)}
+.primary-button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.secondary-button{background:#fff;border:1px solid #dfe6ef;color:#65758b}
+.secondary-button:hover{background:#f7f9fc;border-color:#cbd8e7}
+.button-arrow{font-size:15px;font-weight:400}
+.form-feedback{font-size:10px;color:#d05d5d;line-height:1.5}
+.history-card{margin-top:0;padding:19px 20px}
+.history-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.history-heading h2{font-size:13px;color:#263a5b;margin-bottom:5px}
+.history-heading p{font-size:10px;color:#8b98ab}
+.link-button{border:0;background:transparent;color:#2878d0;font-size:10px;font-weight:700;cursor:pointer}
+.confirm-dialog-body{padding:20px}
+.confirm-dialog-body>p{font-size:11px;color:#7f8da2;margin-bottom:14px}
+.confirm-summary{border:1px solid #edf1f6;border-radius:7px;overflow:hidden}
+.confirm-summary-row{display:flex;justify-content:space-between;gap:16px;padding:10px 12px;border-bottom:1px solid #edf1f6;font-size:10px}
+.confirm-summary-row:last-child{border-bottom:0}
+.confirm-summary-row span{color:#8391a5}
+.confirm-summary-row strong{text-align:right;color:#354761;font-weight:600}
+.confirm-items{padding:10px 12px;border-bottom:1px solid #edf1f6;font-size:10px;color:#667790;line-height:1.8}
+.confirm-items b{display:block;color:#354761;margin-bottom:4px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.dialog-actions .primary-button{min-width:165px}
+.easyui-combobox,.easyui-textbox,.easyui-datebox,.easyui-numberbox{max-width:100%}
+/* EasyUI component styling aligned with CAMRENT design */
+.transaction-page .textbox,.transaction-page .combo,.transaction-page .numberbox,.transaction-page .datebox{border:1px solid transparent!important;border-radius:6px!important;background:#f5f7fa!important;box-shadow:none!important}
+.transaction-page .textbox-focused,.transaction-page .combo-focused{border-color:#c5dcf7!important;box-shadow:0 0 0 2px rgba(40,120,208,.08)!important}
+.transaction-page .textbox .textbox-text,.transaction-page .combo .textbox-text{background:transparent!important;color:#354761!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important}
+.transaction-page .textbox .textbox-addon,.transaction-page .combo .textbox-addon{background:transparent!important}
+.transaction-page .textbox .textbox-icon{opacity:.65}
+.transaction-page .datagrid{border-color:#edf1f6!important;border-radius:6px!important}
+.transaction-page .datagrid-header,.transaction-page .datagrid-header-row{background:#f8fafc!important}
+.transaction-page .datagrid-header td{background:#f8fafc!important;border-color:#edf1f6!important}
+.transaction-page .datagrid-header .datagrid-cell span{font-size:9px!important;color:#7d8ba0!important;font-weight:600!important}
+.transaction-page .datagrid-body td{border-color:#f0f3f7!important}
+.transaction-page .datagrid-cell{font-size:10px!important;color:#52637b}
+.transaction-page .datagrid-row-selected{background:#edf5ff!important;color:#263a5b!important}
+.transaction-page .datagrid-row-over{background:#f8fbff!important}
+.history-card .datagrid-header,.history-card .datagrid-header-row{background:#fff!important}
+.history-card .datagrid-header td{background:#fff!important;border-bottom:1px solid #edf1f6!important}
+.history-card .datagrid-cell{padding-top:8px!important;padding-bottom:8px!important}
+.status-label{display:inline-block;padding:4px 8px;border-radius:5px;font-size:9px;background:#fff4e6;color:#b77b26}
+.status-label.selesai{background:#eaf8f0;color:#23845a}
+.status-label.dibatalkan{background:#fff0f0;color:#c95b5b}
+.status-label.berlangsung{background:#edf4ff;color:#2878d0}
+@keyframes camrentRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes camrentFade{from{opacity:0}to{opacity:1}}
+@keyframes camrentSpin{to{transform:rotate(360deg)}}
+@media(max-width:980px){.transaction-page{grid-template-columns:1fr 1fr}.customer-card{grid-column:1/-1}.camera-card,.rental-card,.payment-card{grid-column:auto}}
+@media(max-width:720px){.transaction-heading{align-items:flex-start;flex-direction:column}.heading-actions{width:100%;justify-content:space-between}.transaction-page{grid-template-columns:1fr}.customer-card,.camera-card,.rental-card,.payment-card{grid-column:1}.customer-info{grid-template-columns:1fr 1fr}.transaction-actions{align-items:flex-start;flex-direction:column}.transaction-actions>div{width:100%}.transaction-actions>div button{flex:1}.history-card{padding:15px 12px}}
+@media(max-width:420px){.transaction-card{padding:16px 13px}.date-fields,.payment-pair{grid-template-columns:1fr}.customer-info{grid-template-columns:1fr}.camera-item{grid-template-columns:38px minmax(0,1fr) 78px;gap:7px}.camera-picture{width:38px;height:38px}.primary-button,.secondary-button{padding:0 10px;min-width:0}}
+@media(prefers-reduced-motion:reduce){.transaction-card,.camera-item,.spinner,.primary-button,.secondary-button{animation:none!important;transition:none!important}}
+
+.grid-remove{border:0;background:#fff0f0;color:#c65c5c;border-radius:4px;padding:5px 7px;font-size:9px;cursor:pointer;transition:background .2s ease}
+.grid-remove:hover{background:#ffe2e2}
+.form-feedback.error{color:#cf5d5d}
+.form-feedback:not(.error){color:#23845a}
+.customer-data-address{grid-column:1/-1}
