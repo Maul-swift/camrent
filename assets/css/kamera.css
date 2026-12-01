@@ -1,0 +1,493 @@
+.kamera-page {
+    width: 100%;
+    color: #263A5B;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.kamera-page button,
+.kamera-modal button,
+.kamera-modal input,
+.kamera-modal select {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* HEADER */
+
+.kamera-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.kamera-page-header h1 {
+    margin: 0 0 7px;
+    color: #263A5B;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.kamera-page-header p {
+    margin: 0;
+    color: #8995A8;
+    font-size: 12px;
+}
+
+/* TOMBOL TAMBAH */
+
+.kamera-btn-tambah {
+    width: 153px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 6px;
+    background: #2878D0;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kamera-btn-tambah:hover {
+    background: #226DBF;
+}
+
+.kamera-btn-tambah span {
+    font-size: 16px;
+    font-weight: 400;
+}
+
+/* SEARCH */
+
+.kamera-toolbar {
+    margin-bottom: 16px;
+}
+
+.kamera-search {
+    width: 340px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 0 13px;
+    border-radius: 6px;
+    background: #FFFFFF;
+}
+
+.kamera-search-icon {
+    margin-right: 9px;
+    color: #8995A8;
+    font-size: 17px;
+}
+
+.kamera-search input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #263A5B;
+    font-size: 11px;
+}
+
+.kamera-search input::placeholder {
+    color: #8995A8;
+}
+
+/* FILTER */
+
+.kamera-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.kamera-filter button {
+    width: 74px;
+    height: 23px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: #758198;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.kamera-filter button.active {
+    background: #E8F2FF;
+    color: #2878D0;
+    font-weight: 600;
+}
+
+/* CARD TABEL */
+
+.kamera-table-card {
+    width: 100%;
+    padding: 16px;
+    overflow-x: auto;
+    border-radius: 9px;
+    background: #FFFFFF;
+}
+
+/* TABEL */
+
+.kamera-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.kamera-table thead th {
+    height: 30px;
+    padding: 0 14px 13px;
+    color: #8995A8;
+    text-align: left;
+    font-size: 8px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.kamera-table th:nth-child(1) {
+    width: 33%;
+}
+
+.kamera-table th:nth-child(2) {
+    width: 23%;
+}
+
+.kamera-table th:nth-child(3) {
+    width: 20%;
+}
+
+.kamera-table th:nth-child(4) {
+    width: 17%;
+}
+
+.kamera-table th:nth-child(5) {
+    width: 7%;
+    text-align: center;
+}
+
+.kamera-table tbody td {
+    height: 85px;
+    padding: 12px 14px;
+    border-top: 1px solid #EDF0F5;
+    color: #758198;
+    font-size: 10px;
+}
+
+.kamera-table tbody tr:first-child td {
+    border-top: none;
+}
+
+.kamera-table td:last-child {
+    text-align: center;
+}
+
+/* IDENTITAS KAMERA */
+
+.kamera-identitas {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.kamera-identitas strong {
+    color: #263A4D;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kamera-thumbnail {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #EEF4F8;
+}
+
+.kamera-thumbnail svg {
+    width: 37px;
+    height: 37px;
+}
+
+.kamera-dot {
+    padding: 0 3px;
+    color: #8995A8;
+}
+
+/* HARGA */
+
+.kamera-harga {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.kamera-harga strong {
+    color: #263A4D;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.kamera-harga small {
+    color: #8995A8;
+    font-size: 9px;
+}
+
+/* STOK */
+
+.kamera-stok {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.kamera-stok.tersedia {
+    background: #F5F7FA;
+    color: #657184;
+}
+
+.kamera-stok.habis {
+    background: #FCECED;
+    color: #B94A48;
+}
+
+/* AKSI TIGA TITIK */
+
+.kamera-action-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.kamera-action-toggle {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    color: #2878D0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.kamera-action-dropdown {
+    display: none;
+    position: absolute;
+    z-index: 50;
+    top: 27px;
+    right: 0;
+    width: 115px;
+    padding: 5px;
+    border: 1px solid #EDF0F5;
+    border-radius: 6px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 18px rgba(38, 58, 91, 0.10);
+    text-align: left;
+}
+
+.kamera-action-menu.open .kamera-action-dropdown {
+    display: block;
+}
+
+.kamera-action-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    border: none;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #263A5B;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kamera-action-dropdown button:hover {
+    background: #F3F6FB;
+}
+
+.kamera-action-dropdown .kamera-delete-action {
+    color: #B94A48;
+}
+
+/* DATA KOSONG */
+
+.kamera-kosong {
+    padding: 35px !important;
+    color: #8995A8 !important;
+    text-align: center !important;
+}
+
+/* NOTIFIKASI */
+
+.kamera-alert {
+    margin-bottom: 15px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    background: #E8F2FF;
+    color: #2878D0;
+    font-size: 11px;
+}
+
+.kamera-alert.error {
+    background: #FCECED;
+    color: #B94A48;
+}
+
+/* MODAL */
+
+.kamera-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(36, 51, 77, 0.35);
+}
+
+.kamera-modal-overlay[hidden],
+.kamera-alert[hidden],
+.kamera-modal-error[hidden] {
+    display: none !important;
+}
+
+.kamera-modal {
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 9px;
+    background: #FFFFFF;
+}
+
+.kamera-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.kamera-modal-header h2 {
+    color: #263A5B;
+    font-size: 19px;
+}
+
+.kamera-modal-close {
+    border: none;
+    background: transparent;
+    color: #8995A8;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.kamera-form-group {
+    margin-bottom: 14px;
+}
+
+.kamera-form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #263A5B;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.kamera-form-group input,
+.kamera-form-group select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #E8EDF4;
+    border-radius: 5px;
+    outline: none;
+    background: #FFFFFF;
+    color: #263A5B;
+    font-size: 12px;
+}
+
+.kamera-form-group input:focus,
+.kamera-form-group select:focus {
+    border-color: #2878D0;
+}
+
+.kamera-modal-error {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 5px;
+    background: #FCECED;
+    color: #B94A48;
+    font-size: 11px;
+}
+
+.kamera-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.kamera-btn-batal,
+.kamera-btn-simpan {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.kamera-btn-batal {
+    background: #F3F6FB;
+    color: #758198;
+}
+
+.kamera-btn-simpan {
+    background: #2878D0;
+    color: #FFFFFF;
+}
+
+.kamera-btn-simpan:hover {
+    background: #226DBF;
+}
+
+.kamera-btn-simpan:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .kamera-page-header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .kamera-search {
+        width: 100%;
+    }
+
+    .kamera-table-card {
+        padding: 12px;
+    }
+
+    .kamera-modal {
+        padding: 18px;
+    }
+
+}

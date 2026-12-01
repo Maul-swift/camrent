@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/config/database.php';
 
@@ -37,7 +36,14 @@ $pageTitle = $pageTitles[$currentPage];
 
     <title><?= htmlspecialchars($pageTitle) ?> - CAMRENT</title>
 
+    <!-- CSS UTAMA -->
     <link rel="stylesheet" href="assets/css/layout.css">
+
+    <!-- CSS KHUSUS DATA KAMERA -->
+    <?php if ($currentPage === 'kamera'): ?>
+        <link rel="stylesheet" href="assets/css/kamera.css?v=1">
+    <?php endif; ?>
+
 </head>
 
 <body>
@@ -50,23 +56,31 @@ $pageTitle = $pageTitles[$currentPage];
 
         <main class="main-content">
 
-    <section class="page-content">
-        <?php
-        $pageFile = "pages/{$currentPage}.php";
+            <section class="page-content">
 
-        if (file_exists($pageFile)) {
-            include $pageFile;
-        }
-        ?>
-    </section>
+                <?php
+                $pageFile = "pages/{$currentPage}.php";
 
-</main>
+                if (file_exists($pageFile)) {
+                    include $pageFile;
+                }
+                ?>
+
+            </section>
+
+        </main>
 
         <?php include 'includes/footer.php'; ?>
 
     </div>
 
+    <!-- JAVASCRIPT UTAMA -->
     <script src="assets/js/app.js"></script>
+
+    <!-- JAVASCRIPT KHUSUS DATA KAMERA -->
+    <?php if ($currentPage === 'kamera'): ?>
+        <script src="assets/js/kamera.js?v=1"></script>
+    <?php endif; ?>
 
 </body>
 </html>
