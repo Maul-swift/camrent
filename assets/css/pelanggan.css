@@ -116,6 +116,17 @@
     text-align: center;
 }
 
+.pelanggan-table .table-message td {
+    text-align: center;
+    padding: 60px 0;
+    border-bottom: none;
+    color: #8995A8;
+}
+
+.pelanggan-table tbody tr:not(.table-message):hover {
+    background: #F8FAFD;
+}
+
 /* NAMA PELANGGAN */
 .customer-name {
     display: flex;
@@ -157,37 +168,7 @@
     background: #EDF4FC;
 }
 
-/* RESPONSIVE */
-@media (max-width: 768px) {
-    .pelanggan-header {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .pelanggan-card {
-        padding: 18px 15px;
-    }
-
-    .pelanggan-table {
-        min-width: 650px;
-    }
-}
-
-/* ==============================
-   TAMBAHAN: tabel, paginasi, dialog (EasyUI)
-============================== */
-
-.pelanggan-table .table-message td {
-    text-align: center;
-    padding: 60px 0;
-    border-bottom: none;
-    color: #8995A8;
-}
-
-.pelanggan-table tbody tr:not(.table-message):hover {
-    background: #F8FAFD;
-}
-
+/* PAGINASI */
 .pelanggan-pager {
     border-top: 1px solid #E4EAF2;
     padding: 14px 0 18px;
@@ -198,6 +179,7 @@
     background: transparent;
 }
 
+/* FORM DI DALAM DIALOG */
 .form-row {
     margin-bottom: 16px;
 }
@@ -210,6 +192,7 @@
     color: #34445F;
 }
 
+/* PENYESUAIAN EASYUI */
 .window {
     border-radius: 10px;
     border-color: #E4EAF2;
@@ -271,4 +254,32 @@
 .textbox.textbox-focused,
 .textbox:hover {
     border-color: #2878D0;
+}
+
+/* Mencegah .menu-icon milik EasyUI merusak ikon sidebar */
+.sidebar .menu-icon {
+    position: static;
+    left: auto;
+    top: auto;
+    margin-top: 0;
+    width: 18px;
+    height: auto;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .pelanggan-header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .pelanggan-card {
+        padding: 18px 15px;
+    }
+
+    .pelanggan-table {
+        min-width: 650px;
+    }
 }

@@ -37,7 +37,6 @@ $pageTitle = $pageTitles[$currentPage];
     <link rel="stylesheet" href="assets/css/layout.css">
 
     <?php if ($currentPage === 'pelanggan'): ?>
-        <!-- EasyUI dimuat SEBELUM css halaman agar bisa di-override -->
         <link rel="stylesheet" href="assets/easyui/themes/default/easyui.css">
         <link rel="stylesheet" href="assets/easyui/themes/icon.css">
         <link rel="stylesheet" href="assets/css/pelanggan.css">

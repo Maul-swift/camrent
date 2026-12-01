@@ -109,7 +109,7 @@
         }
 
         $dlg.dialog('open').dialog('center');
-        $('#fNama').textbox('textbox').focus();
+        $form.find('.textbox-text').first().focus();
     }
 
     function save() {

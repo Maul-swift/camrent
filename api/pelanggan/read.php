@@ -60,5 +60,10 @@ try {
 } catch (Throwable $e) {
     error_log('[CAMRENT pelanggan] ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Terjadi kesalahan pada server.']);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Terjadi kesalahan pada server.',
+        // PENYEBAB ASLI (khusus uji coba). Hapus baris ini kalau sudah selesai.
+        'detail'  => $e->getMessage(),
+    ]);
 }
