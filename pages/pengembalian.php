@@ -6,7 +6,6 @@ $asset = static function (string $path): string {
 };
 ?>
 
-<link rel="stylesheet" href="<?= $asset('assets/easyui/themes/default/easyui.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/css/pengembalian.css') ?>">
 
 <div class="pg-pengembalian" id="pgPengembalian">
@@ -128,7 +127,4 @@ $asset = static function (string $path): string {
     </div>
 </div>
 
-<!-- LIBRARY -->
-<script src="<?= $asset('assets/jquery/jquery.min.js') ?>"></script>
-<script src="<?= $asset('assets/easyui/jquery.easyui.min.js') ?>"></script>
-<script src="<?= $asset('assets/js/pengembalian.js') ?>"></script>
+

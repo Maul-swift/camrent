@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../../config/database.php';
+require_once __DIR__ . '/../../config/database.php';
 
 // Sesuaikan variabel koneksi ($conn atau $pdo) berdasarkan isi config/database.php
 try {
@@ -15,10 +15,12 @@ try {
     $sqlTotalKamera = "SELECT COALESCE(SUM(stok_total), 0) AS total FROM kamera WHERE aktif = 1";
 
     // 3. Jumlah Unit Sedang Disewa (transaksi berstatus 'berjalan')
-    $sqlSedangDisewa = "SELECT COALESCE(SUM(dp.jumlah), 0) AS total 
-                        FROM detail_penyewaan dp
-                        JOIN penyewaan p ON dp.id_sewa = p.id_sewa
-                        WHERE p.status = 'berjalan'";
+    $sqlSedangDisewa = "
+    SELECT COALESCE(SUM(dp.jumlah), 0) AS total
+    FROM detail_penyewaan dp
+    JOIN penyewaan p ON dp.id_sewa = p.id_sewa
+    WHERE p.status = 'berlangsung'
+";
 
     // 4. Total Pelanggan
     $sqlPelanggan = "SELECT COUNT(*) AS total FROM pelanggan";

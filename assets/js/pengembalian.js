@@ -1,92 +1,177 @@
+
 /**
  * Halaman Pengembalian - CAMRENT
- * Memakai jQuery EasyUI: textbox, combobox, datebox, numberbox,
- * dialog, messager. Data selalu diambil/disimpan lewat API PHP.
+ * Menggunakan jQuery dan jQuery EasyUI.
+ * API:
+ * - api/pengembalian/read.php
+ * - api/pengembalian/create.php
  */
+
 (function ($) {
     'use strict';
 
-    var API_READ   = 'api/pengembalian/read.php';
-    var API_CREATE = 'api/pengembalian/create.php';
-    var BULAN      = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var KONDISI    = [
-        { value: 'baik',                  text: 'Baik / tidak ada kerusakan' },
-        { value: 'rusak_ringan',          text: 'Rusak ringan' },
-        { value: 'rusak_berat',           text: 'Rusak berat' },
+    const API_READ = 'api/pengembalian/read.php';
+    const API_CREATE = 'api/pengembalian/create.php';
+
+    const BULAN = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+    ];
+
+    const KONDISI = [
+        { value: 'baik', text: 'Baik / tidak ada kerusakan' },
+        { value: 'rusak_ringan', text: 'Rusak ringan' },
+        { value: 'rusak_berat', text: 'Rusak berat' },
         { value: 'tidak_dapat_digunakan', text: 'Tidak dapat digunakan' }
     ];
 
-    var state = {
-        list: [],          // hasil pencarian terakhir
-        selected: null,    // transaksi terpilih
-        searchXhr: null,   // request pencarian yang sedang berjalan
-        submitting: false,
-        searchTimer: null
+    const state = {
+        list: [],
+        selected: null,
+        searchXhr: null,
+        searchTimer: null,
+        submitting: false
     };
 
-    var $list, $loading, $empty, $submit, $lateInfo;
+    let $list;
+    let $loading;
+    let $empty;
+    let $submit;
+    let $lateInfo;
 
-    /* ------------------------------------------------------------ helper */
-    function esc(text) {
-        return $('<div>').text(text == null ? '' : String(text)).html();
+    /* =====================================================
+       HELPER
+    ===================================================== */
+
+    function esc(value) {
+        return $('<div>').text(
+            value == null ? '' : String(value)
+        ).html();
     }
 
-    function pad(n) { return n < 10 ? '0' + n : String(n); }
-
-    function parseISO(iso) {
-        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-        return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
-    }
-
-    function toISO(date) {
-        return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
-    }
-
-    function formatDisplay(iso) {            // 2026-11-25 -> 25 Nov 2026
-        var d = parseISO(iso);
-        return d ? d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear() : '-';
-    }
-
-    function formatDMY(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
-
-    function parseDMY(text) {
-        var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec($.trim(text || ''));
-        if (!m) { return new Date(); }
-        return new Date(+m[3], +m[2] - 1, +m[1]);
-    }
-
-    function dayDiff(from, to) {             // selisih hari penuh (to - from)
-        return Math.round((to.getTime() - from.getTime()) / 86400000);
+    function pad(number) {
+        return number < 10 ? '0' + number : String(number);
     }
 
     function today() {
-        var n = new Date();
-        return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        const date = new Date();
+
+        return new Date(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate()
+        );
     }
 
-    function rupiah(n) {
-        return 'Rp' + (Number(n) || 0).toLocaleString('id-ID');
+    function parseISO(value) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+
+        if (!match) return null;
+
+        const date = new Date(
+            Number(match[1]),
+            Number(match[2]) - 1,
+            Number(match[3])
+        );
+
+        if (
+            date.getFullYear() !== Number(match[1]) ||
+            date.getMonth() !== Number(match[2]) - 1 ||
+            date.getDate() !== Number(match[3])
+        ) {
+            return null;
+        }
+
+        return date;
+    }
+
+    function toISO(date) {
+        return date.getFullYear() + '-' +
+            pad(date.getMonth() + 1) + '-' +
+            pad(date.getDate());
+    }
+
+    function formatDMY(date) {
+        return pad(date.getDate()) + '/' +
+            pad(date.getMonth() + 1) + '/' +
+            date.getFullYear();
+    }
+
+    function parseDMY(value) {
+        const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(
+            $.trim(value || '')
+        );
+
+        if (!match) return null;
+
+        const date = new Date(
+            Number(match[3]),
+            Number(match[2]) - 1,
+            Number(match[1])
+        );
+
+        if (
+            date.getFullYear() !== Number(match[3]) ||
+            date.getMonth() !== Number(match[2]) - 1 ||
+            date.getDate() !== Number(match[1])
+        ) {
+            return null;
+        }
+
+        return date;
+    }
+
+    function formatDisplay(value) {
+        const date = parseISO(value);
+
+        if (!date) return '-';
+
+        return date.getDate() + ' ' +
+            BULAN[date.getMonth()] + ' ' +
+            date.getFullYear();
+    }
+
+    function dayDiff(from, to) {
+        return Math.round(
+            (to.getTime() - from.getTime()) / 86400000
+        );
+    }
+
+    function rupiah(value) {
+        return 'Rp' + (Number(value) || 0).toLocaleString('id-ID');
     }
 
     function conditionText(value) {
-        for (var i = 0; i < KONDISI.length; i++) {
-            if (KONDISI[i].value === value) { return KONDISI[i].text; }
-        }
-        return value;
+        const item = KONDISI.find(function (condition) {
+            return condition.value === value;
+        });
+
+        return item ? item.text : value;
     }
 
     function returnDateISO() {
-        return toISO(parseDMY($('#pg-tanggal').datebox('getValue')));
+        const date = parseDMY(
+            $('#pg-tanggal').datebox('getValue')
+        );
+
+        return date ? toISO(date) : '';
     }
 
-    /* ------------------------------------------------------------ notifikasi */
+    /* =====================================================
+       NOTIFIKASI
+    ===================================================== */
+
     function toast(type, title, message) {
-        var icon = type === 'success' ? '✓' : '!';
+        const icon = type === 'success' ? '✓' : '!';
+
         $.messager.show({
             title: '',
-            msg: '<div class="pg-toast pg-toast-' + type + '">' +
-                 '<span class="pg-toast-icon">' + icon + '</span>' +
-                 '<div><strong>' + esc(title) + '</strong>' + esc(message) + '</div></div>',
+            msg:
+                '<div class="pg-toast pg-toast-' + type + '">' +
+                    '<span class="pg-toast-icon">' + icon + '</span>' +
+                    '<div><strong>' + esc(title) + '</strong>' +
+                    '<div>' + esc(message) + '</div></div>' +
+                '</div>',
             timeout: type === 'success' ? 3500 : 5000,
             showType: 'slide',
             showSpeed: 300,
@@ -96,48 +181,94 @@
         });
     }
 
-    /* ------------------------------------------------------------ error per field */
+    /* =====================================================
+       VALIDASI FIELD
+    ===================================================== */
+
     function setError(field, message) {
-        var $f = $('.pg-field[data-field="' + field + '"]');
-        $f.find('.pg-error').text(message || '');
-        $f.toggleClass('has-error', !!message);
+        const $field = $('.pg-field[data-field="' + field + '"]');
+
+        $field.find('.pg-error').text(message || '');
+        $field.toggleClass('has-error', !!message);
     }
 
     function clearErrors() {
-        $('.pg-field').removeClass('has-error').find('.pg-error').text('');
+        $('.pg-field')
+            .removeClass('has-error')
+            .find('.pg-error')
+            .text('');
     }
 
-    /* ------------------------------------------------------------ daftar transaksi */
-    function renderList() {
-        var html = '';
+    /* =====================================================
+       RENDER DAFTAR PENYEWAAN
+    ===================================================== */
 
-        $.each(state.list, function (i, t) {
-            var items = $.map(t.items, function (it) {
-                return '<div>' + esc(it.nama_kamera) + ' • ' + it.jumlah + ' unit</div>';
+    function renderList() {
+        let html = '';
+
+        $.each(state.list, function (index, trx) {
+            const items = $.map(trx.items || [], function (item) {
+                return '<div>' +
+                    esc(item.nama_kamera) +
+                    ' • ' + Number(item.jumlah) + ' unit' +
+                '</div>';
             }).join('');
 
-            var late = t.hari_terlambat_hari_ini > 0
-                ? '<span class="pg-late">Terlambat ' + t.hari_terlambat_hari_ini + ' hari</span>'
+            const late = Number(trx.hari_terlambat) > 0
+                ? '<span class="pg-late">Terlambat ' +
+                    Number(trx.hari_terlambat) + ' hari</span>'
                 : '<span>Tepat waktu</span>';
 
+            const selected = state.selected &&
+                Number(state.selected.id_sewa) === Number(trx.id_sewa);
+
             html +=
-                '<button type="button" class="pg-trx' + (state.selected && state.selected.id_transaksi === t.id_transaksi ? ' is-selected' : '') + '"' +
-                ' data-id="' + t.id_transaksi + '" style="animation-delay:' + Math.min(i, 8) * 45 + 'ms">' +
+                '<button type="button" class="pg-trx' +
+                    (selected ? ' is-selected' : '') + '"' +
+                    ' data-id="' + Number(trx.id_sewa) + '">' +
+
                     '<div class="pg-trx-top">' +
-                        '<span class="pg-trx-code">' + esc(t.kode_transaksi) + '</span>' +
-                        '<span class="pg-badge">Sedang sewa</span>' +
+                        '<span class="pg-trx-code">' +
+                            esc(trx.kode_sewa) +
+                        '</span>' +
+                        '<span class="pg-badge">' +
+                            esc(trx.status_label || 'Sedang sewa') +
+                        '</span>' +
                     '</div>' +
-                    '<div class="pg-trx-name">' + esc(t.nama_pelanggan) + '</div>' +
-                    '<div class="pg-trx-items">' + items + '</div>' +
+
+                    '<div class="pg-trx-name">' +
+                        esc(trx.nama_pelanggan) +
+                    '</div>' +
+
+                    '<div class="pg-trx-items">' +
+                        items +
+                    '</div>' +
+
                     '<div class="pg-trx-dates">' +
-                        '<div><small>Tanggal sewa</small><span>' + formatDisplay(t.tanggal_sewa) + '</span></div>' +
-                        '<div><small>Rencana kembali</small><span>' + formatDisplay(t.tanggal_rencana_kembali) + '</span></div>' +
+                        '<div>' +
+                            '<small>Tanggal sewa</small>' +
+                            '<span>' + formatDisplay(trx.tanggal_sewa) + '</span>' +
+                        '</div>' +
+                        '<div>' +
+                            '<small>Rencana kembali</small>' +
+                            '<span>' + formatDisplay(trx.tanggal_rencana_kembali) + '</span>' +
+                        '</div>' +
                     '</div>' +
-                    '<div class="pg-trx-extra"><div><div class="pg-trx-extra-inner">' +
-                        '<span>Telepon: <b>' + esc(t.no_telepon) + '</b></span>' +
-                        '<span>Total: <b>' + t.total_unit + ' unit</b></span>' +
-                        late +
-                    '</div></div></div>' +
+
+                    '<div class="pg-trx-extra">' +
+                        '<div>' +
+                            '<div class="pg-trx-extra-inner">' +
+                                '<span>Telepon: <b>' +
+                                    esc(trx.no_telepon) +
+                                '</b></span>' +
+                                '<span>Total: <b>' +
+                                    Number(trx.total_unit) + ' unit' +
+                                '</b></span>' +
+                                late +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+
                 '</button>';
         });
 
@@ -152,185 +283,379 @@
         }
     }
 
-    function loadList(keyword, done) {
-        if (state.searchXhr) { state.searchXhr.abort(); }
+    /* =====================================================
+       AMBIL DATA DARI API READ
+    ===================================================== */
+
+    function loadList(keyword) {
+        if (state.searchXhr) {
+            state.searchXhr.abort();
+        }
 
         $loading.prop('hidden', false);
         $list.addClass('is-busy');
+
         showEmpty('');
 
         state.searchXhr = $.ajax({
             url: API_READ,
             method: 'GET',
             dataType: 'json',
-            data: { q: keyword || '' }
-        }).done(function (res) {
-            state.list = (res && res.data) || [];
+            data: {
+                q: keyword || ''
+            }
+        })
+        .done(function (response) {
+            if (!response || !response.success) {
+                state.list = [];
+                renderList();
+                showEmpty(
+                    response && response.message
+                        ? response.message
+                        : 'Gagal mengambil data penyewaan.'
+                );
+                return;
+            }
 
-            // jika transaksi terpilih sudah tidak ada di hasil, lepaskan pilihan
+            state.list = response.data || [];
+
             if (state.selected) {
-                var still = state.list.some(function (t) { return t.id_transaksi === state.selected.id_transaksi; });
-                if (!still) { selectTransaction(null); }
+                const stillExists = state.list.some(function (trx) {
+                    return Number(trx.id_sewa) ===
+                        Number(state.selected.id_sewa);
+                });
+
+                if (!stillExists) {
+                    selectTransaction(null);
+                }
             }
 
             renderList();
 
             if (!state.list.length) {
-                showEmpty(keyword
-                    ? 'Transaksi untuk “' + keyword + '” tidak ditemukan.'
-                    : 'Tidak ada penyewaan yang sedang berlangsung.');
+                showEmpty(
+                    keyword
+                        ? 'Transaksi "' + keyword + '" tidak ditemukan.'
+                        : 'Tidak ada penyewaan yang sedang berlangsung.'
+                );
             }
-        }).fail(function (xhr, status) {
-            if (status === 'abort') { return; }
+        })
+        .fail(function (xhr, status) {
+            if (status === 'abort') return;
+
             state.list = [];
             renderList();
-            showEmpty('Gagal memuat transaksi. Periksa koneksi lalu coba lagi.');
-            toast('error', 'Gagal memuat data', 'Server tidak dapat dihubungi.');
-        }).always(function (xhr, status) {
-            if (status === 'abort') { return; }
+
+            showEmpty('Gagal memuat transaksi. Periksa koneksi server.');
+
+            toast(
+                'error',
+                'Gagal memuat data',
+                'Server tidak dapat dihubungi.'
+            );
+        })
+        .always(function (xhr, status) {
+            if (status === 'abort') return;
+
             $loading.prop('hidden', true);
             $list.removeClass('is-busy');
-            if (done) { done(); }
         });
     }
 
-    /* ------------------------------------------------------------ pilih transaksi */
+    /* =====================================================
+       MEMILIH TRANSAKSI
+    ===================================================== */
+
     function selectTransaction(trx) {
         state.selected = trx;
+
         $list.find('.pg-trx').removeClass('is-selected');
+
         if (trx) {
-            $list.find('.pg-trx[data-id="' + trx.id_transaksi + '"]').addClass('is-selected');
+            $list.find(
+                '.pg-trx[data-id="' + Number(trx.id_sewa) + '"]'
+            ).addClass('is-selected');
         }
 
-        // Batasi kalender: tidak boleh sebelum tanggal sewa & tidak lebih dari hari ini
-        var min = trx ? parseISO(trx.tanggal_sewa) : null;
-        var max = today();
+        const minDate = trx
+            ? parseISO(trx.tanggal_sewa)
+            : null;
+
+        const maxDate = today();
+
         $('#pg-tanggal').datebox('calendar').calendar({
             validator: function (date) {
-                return (!min || date >= min) && date <= max;
+                return (!minDate || date >= minDate) &&
+                    date <= maxDate;
             }
         });
 
         setError('tanggal_kembali', '');
+
         updateLateInfo();
     }
 
+    /* =====================================================
+       INFORMASI KETERLAMBATAN
+    ===================================================== */
+
     function updateLateInfo() {
-        var t = state.selected;
-        if (!t) {
-            $lateInfo.removeClass('is-visible');
+        const trx = state.selected;
+
+        if (!trx) {
+            $lateInfo
+                .removeClass('is-visible')
+                .text('Pilih transaksi untuk melihat informasi keterlambatan.');
             return;
         }
 
-        var planned = parseISO(t.tanggal_rencana_kembali);
-        var late = dayDiff(planned, parseDMY($('#pg-tanggal').datebox('getValue')));
+        const planned = parseISO(trx.tanggal_rencana_kembali);
+        const returned = parseDMY(
+            $('#pg-tanggal').datebox('getValue')
+        );
+
+        if (!planned || !returned) return;
+
+        const late = Math.max(0, dayDiff(planned, returned));
 
         if (late > 0) {
-            $lateInfo.text('Terlambat ' + late + ' hari dari rencana kembali (' + formatDisplay(t.tanggal_rencana_kembali) +
-                '). Isi denda sesuai ketentuan rental.').addClass('is-visible');
+            $lateInfo
+                .text(
+                    'Terlambat ' + late +
+                    ' hari dari rencana kembali (' +
+                    formatDisplay(trx.tanggal_rencana_kembali) +
+                    '). Isi denda sesuai ketentuan rental.'
+                )
+                .addClass('is-visible');
         } else {
-            $lateInfo.text('Dikembalikan tepat waktu — tidak ada keterlambatan.').addClass('is-visible');
+            $lateInfo
+                .text('Dikembalikan tepat waktu — tidak ada keterlambatan.')
+                .addClass('is-visible');
         }
     }
 
-    /* ------------------------------------------------------------ form */
-function collectForm() {
-    return {
-        id_transaksi: state.selected ? state.selected.id_transaksi : 0,
-        tanggal_kembali: returnDateISO(),
-        kondisi: $('#pg-kondisi').val(),
-        denda: Number($('#pg-denda').numberbox('getValue')) || 0,
-        catatan: $.trim($('#pg-catatan').textbox('getValue'))
-    };
-}
+    /* =====================================================
+       AMBIL DATA FORM
+    ===================================================== */
+
+    function collectForm() {
+        return {
+            // Sesuai dengan API create.php
+            id_sewa: state.selected
+                ? Number(state.selected.id_sewa)
+                : 0,
+
+            tanggal_kembali: returnDateISO(),
+
+            kondisi: $('#pg-kondisi').combobox('getValue'),
+
+            denda: Number(
+                $('#pg-denda').numberbox('getValue')
+            ) || 0,
+
+            catatan: $.trim(
+                $('#pg-catatan').textbox('getValue')
+            )
+        };
+    }
+
+    /* =====================================================
+       VALIDASI FORM
+    ===================================================== */
 
     function validateForm(data) {
-        var ok = true;
+        let valid = true;
+
         clearErrors();
 
-        if (!data.id_transaksi) {
-            toast('error', 'Transaksi belum dipilih', 'Pilih transaksi penyewaan pada kartu sebelah kiri.');
+        if (!data.id_sewa) {
+            toast(
+                'error',
+                'Transaksi belum dipilih',
+                'Pilih transaksi penyewaan pada kartu sebelah kiri.'
+            );
+
             return false;
         }
-        if (!$('#pg-tanggal').datebox('getValue')) {
-            setError('tanggal_kembali', 'Tanggal kembali wajib diisi.'); ok = false;
-        } else {
-            var chosen = parseISO(data.tanggal_kembali);
-            if (chosen < parseISO(state.selected.tanggal_sewa)) {
-                setError('tanggal_kembali', 'Tidak boleh sebelum tanggal sewa.'); ok = false;
-            } else if (chosen > today()) {
-                setError('tanggal_kembali', 'Tidak boleh melebihi hari ini.'); ok = false;
-            }
+
+        const chosenDate = parseISO(data.tanggal_kembali);
+        const rentalDate = parseISO(state.selected.tanggal_sewa);
+
+        if (!chosenDate) {
+            setError(
+                'tanggal_kembali',
+                'Tanggal kembali wajib diisi.'
+            );
+
+            valid = false;
+        } else if (rentalDate && chosenDate < rentalDate) {
+            setError(
+                'tanggal_kembali',
+                'Tanggal kembali tidak boleh sebelum tanggal sewa.'
+            );
+
+            valid = false;
+        } else if (chosenDate > today()) {
+            setError(
+                'tanggal_kembali',
+                'Tanggal kembali tidak boleh melebihi hari ini.'
+            );
+
+            valid = false;
         }
+
         if (!data.kondisi) {
-            setError('kondisi', 'Kondisi kamera wajib dipilih.'); ok = false;
+            setError('kondisi', 'Kondisi kamera wajib dipilih.');
+            valid = false;
         }
+
         if (data.denda < 0) {
-            setError('denda', 'Nominal denda tidak boleh negatif.'); ok = false;
+            setError('denda', 'Denda tidak boleh negatif.');
+            valid = false;
         }
+
         if (data.catatan.length > 1000) {
-            setError('catatan', 'Catatan maksimal 1000 karakter.'); ok = false;
+            setError('catatan', 'Catatan maksimal 1000 karakter.');
+            valid = false;
         }
-        return ok;
+
+        return valid;
     }
+
+    /* =====================================================
+       RESET FORM
+    ===================================================== */
 
     function resetForm() {
         $('#pg-tanggal').datebox('setValue', formatDMY(today()));
-        $('#pg-kondisi').combobox({
-    editable: false,
-    panelHeight: 'auto',
-    data: [
-        { value: 'Baik', text: 'Baik / tidak ada kerusakan' },
-        { value: 'Rusak ringan', text: 'Rusak ringan' },
-        { value: 'Rusak berat', text: 'Rusak berat' },
-        { value: 'Tidak dapat digunakan', text: 'Tidak dapat digunakan' }
-    ],
-    valueField: 'value',
-    textField: 'text'
-});;
+
+        $('#pg-kondisi').combobox('setValue', 'baik');
+
         $('#pg-denda').numberbox('setValue', 0);
+
         $('#pg-catatan').textbox('setValue', '');
+
         clearErrors();
+
+        updateLateInfo();
     }
 
-    /* ------------------------------------------------------------ dialog konfirmasi */
-    function buildSummary(data) {
-        var t = state.selected;
-        var late = Math.max(0, dayDiff(parseISO(t.tanggal_rencana_kembali), parseISO(data.tanggal_kembali)));
-        var items = $.map(t.items, function (it) { return esc(it.nama_kamera) + ' • ' + it.jumlah + ' unit'; }).join('<br>');
+    /* =====================================================
+       RINGKASAN KONFIRMASI
+    ===================================================== */
 
-        var note = (data.kondisi === 'rusak_berat' || data.kondisi === 'tidak_dapat_digunakan')
-            ? '<div class="pg-summary-note">Unit dengan kondisi ini tidak akan dikembalikan ke stok tersedia dan dicatat sebagai unit rusak.</div>'
+    function buildSummary(data) {
+        const trx = state.selected;
+
+        const planned = parseISO(trx.tanggal_rencana_kembali);
+        const returned = parseISO(data.tanggal_kembali);
+
+        const late = planned && returned
+            ? Math.max(0, dayDiff(planned, returned))
+            : 0;
+
+        const items = $.map(trx.items || [], function (item) {
+            return esc(item.nama_kamera) +
+                ' • ' + Number(item.jumlah) + ' unit';
+        }).join('<br>');
+
+        const damaged = data.kondisi !== 'baik';
+
+        const note = damaged
+            ? '<div class="pg-summary-note">' +
+                'Kamera dengan kondisi rusak akan dicatat sebagai unit rusak.' +
+              '</div>'
             : '';
 
         return '<dl>' +
-            '<dt>ID transaksi</dt><dd>' + esc(t.kode_transaksi) + '</dd>' +
-            '<dt>Pelanggan</dt><dd>' + esc(t.nama_pelanggan) + '</dd>' +
-            '<dt>Kamera</dt><dd>' + items + '</dd>' +
-            '<dt>Tanggal sewa</dt><dd>' + formatDisplay(t.tanggal_sewa) + '</dd>' +
-            '<dt>Rencana kembali</dt><dd>' + formatDisplay(t.tanggal_rencana_kembali) + '</dd>' +
-            '<dt>Tanggal kembali</dt><dd>' + formatDisplay(data.tanggal_kembali) +
-                (late > 0 ? '<small class="pg-late">Terlambat ' + late + ' hari</small>' : '<small>Tepat waktu</small>') + '</dd>' +
-            '<dt>Kondisi kamera</dt><dd>' + esc(conditionText(data.kondisi)) + '</dd>' +
-            '<dt>Denda</dt><dd>' + rupiah(data.denda) + '</dd>' +
-            '<dt>Catatan</dt><dd>' + (data.catatan ? esc(data.catatan) : '<small>—</small>') + '</dd>' +
+
+            '<dt>ID transaksi</dt>' +
+            '<dd>' + esc(trx.kode_sewa) + '</dd>' +
+
+            '<dt>Pelanggan</dt>' +
+            '<dd>' + esc(trx.nama_pelanggan) + '</dd>' +
+
+            '<dt>Kamera</dt>' +
+            '<dd>' + items + '</dd>' +
+
+            '<dt>Tanggal sewa</dt>' +
+            '<dd>' + formatDisplay(trx.tanggal_sewa) + '</dd>' +
+
+            '<dt>Rencana kembali</dt>' +
+            '<dd>' + formatDisplay(trx.tanggal_rencana_kembali) + '</dd>' +
+
+            '<dt>Tanggal kembali</dt>' +
+            '<dd>' + formatDisplay(data.tanggal_kembali) +
+                (late > 0
+                    ? '<small class="pg-late">Terlambat ' + late + ' hari</small>'
+                    : '<small>Tepat waktu</small>') +
+            '</dd>' +
+
+            '<dt>Kondisi kamera</dt>' +
+            '<dd>' + esc(conditionText(data.kondisi)) + '</dd>' +
+
+            '<dt>Denda</dt>' +
+            '<dd>' + rupiah(data.denda) + '</dd>' +
+
+            '<dt>Catatan</dt>' +
+            '<dd>' +
+                (data.catatan ? esc(data.catatan) : '<small>—</small>') +
+            '</dd>' +
+
             '</dl>' + note;
     }
 
     function openConfirm() {
-        var data = collectForm();
-        if (!validateForm(data)) { return; }
+        const data = collectForm();
+
+        if (!validateForm(data)) return;
 
         $('#pg-summary').html(buildSummary(data));
-        $('#pg-dialog').data('payload', data).dialog('open').dialog('center');
+
+        $('#pg-dialog')
+            .data('payload', data)
+            .dialog('open')
+            .dialog('center');
     }
 
-    function submitReturn() {
-        if (state.submitting) { return; }
-        var data = $('#pg-dialog').data('payload');
-        if (!data) { return; }
+    /* =====================================================
+       STATUS TOMBOL SIMPAN
+    ===================================================== */
 
-        state.submitting = true;
+    function setSubmitting(on) {
+        state.submitting = on;
+
+        $submit
+            .toggleClass('is-loading', on)
+            .attr('aria-busy', on ? 'true' : 'false')
+            .prop('disabled', on);
+
+        $submit.find('.pg-btn-label').text(
+            on ? 'Menyimpan...' : 'Konfirmasi Pengembalian'
+        );
+
+        const $buttons = $('#pg-dialog')
+            .dialog('dialog')
+            .find('.dialog-button .l-btn');
+
+        if (on) {
+            $buttons.linkbutton('disable');
+        } else {
+            $buttons.linkbutton('enable');
+        }
+    }
+
+    /* =====================================================
+       SIMPAN PENGEMBALIAN KE API CREATE
+    ===================================================== */
+
+    function submitReturn() {
+        if (state.submitting) return;
+
+        const data = $('#pg-dialog').data('payload');
+
+        if (!data) return;
+
         setSubmitting(true);
 
         $.ajax({
@@ -338,82 +663,112 @@ function collectForm() {
             method: 'POST',
             dataType: 'json',
             data: data
-        }).done(function (res) {
+        })
+        .done(function (response) {
             $('#pg-dialog').dialog('close');
-            toast('success', 'Pengembalian berhasil', res.message);
+
+            toast(
+                'success',
+                'Pengembalian berhasil',
+                response.message || 'Data pengembalian berhasil disimpan.'
+            );
+
             selectTransaction(null);
+
             resetForm();
-            loadList($.trim($('#pg-search').textbox('getValue')));
-        }).fail(function (xhr) {
-            var res = xhr.responseJSON || {};
-            var message = res.message || 'Server tidak dapat dihubungi. Data belum disimpan.';
+
+            loadList(
+                $.trim($('#pg-search').textbox('getValue'))
+            );
+        })
+        .fail(function (xhr) {
+            const response = xhr.responseJSON || {};
+
+            const message = response.message ||
+                'Server tidak dapat dihubungi. Data belum disimpan.';
 
             $('#pg-dialog').dialog('close');
+
             toast('error', 'Pengembalian gagal', message);
 
-            // tampilkan pesan pada field yang bermasalah (validasi server)
-            if (res.data && res.data.errors) {
-                $.each(res.data.errors, function (field, msg) { setError(field, msg); });
-            }
-            // 404 / 409: transaksi berubah di server -> segarkan daftar
+            const errors = response.errors ||
+                (response.data && response.data.errors) ||
+                {};
+
+            $.each(errors, function (field, message) {
+                if (field === 'tanggal_kembali' ||
+                    field === 'kondisi' ||
+                    field === 'denda' ||
+                    field === 'catatan') {
+                    setError(field, message);
+                }
+            });
+
             if (xhr.status === 404 || xhr.status === 409) {
                 selectTransaction(null);
-                loadList($.trim($('#pg-search').textbox('getValue')));
+
+                loadList(
+                    $.trim($('#pg-search').textbox('getValue'))
+                );
             }
-        }).always(function () {
-            state.submitting = false;
+        })
+        .always(function () {
             setSubmitting(false);
+            $('#pg-dialog').removeData('payload');
         });
     }
 
-    function setSubmitting(on) {
-        $submit.toggleClass('is-loading', on)
-               .attr('aria-busy', on ? 'true' : 'false')
-               .find('.pg-btn-label').text(on ? 'Menyimpan…' : 'Konfirmasi Pengembalian');
-        $('#pg-dialog').closest('.window').find('.dialog-button .l-btn')
-            [on ? 'addClass' : 'removeClass']('l-btn-disabled');
-    }
+    /* =====================================================
+       INISIALISASI HALAMAN
+    ===================================================== */
 
-    /* ------------------------------------------------------------ inisialisasi */
     $(function () {
-        $list      = $('#pg-list');
-        $loading   = $('#pg-loading');
-        $empty     = $('#pg-empty');
-        $submit    = $('#pg-submit');
-        $lateInfo  = $('#pg-late-info');
+        $list = $('#pg-list');
+        $loading = $('#pg-loading');
+        $empty = $('#pg-empty');
+        $submit = $('#pg-submit');
+        $lateInfo = $('#pg-late-info');
 
-        // Pencarian (textbox) dengan debounce agar tidak membanjiri server
-        var searchEvents = $.extend({}, $.fn.textbox.defaults.inputEvents, {
-            keyup: function () {
-                var value = $.trim($(this).val());
-                clearTimeout(state.searchTimer);
-                state.searchTimer = setTimeout(function () { loadList(value); }, 300);
-            }
-        });
+        // Pencarian transaksi
         $('#pg-search').textbox({
             width: '100%',
             height: 44,
-            prompt: 'Cari ID transaksi / pelanggan…',
-            inputEvents: searchEvents
+            prompt: 'Cari ID transaksi / pelanggan...',
+            onChange: function (value) {
+                clearTimeout(state.searchTimer);
+
+                state.searchTimer = setTimeout(function () {
+                    loadList($.trim(value));
+                }, 300);
+            }
         });
 
-        // Tanggal kembali (datebox) - default hari ini
+        // Tanggal pengembalian
         $('#pg-tanggal').datebox({
             width: '100%',
             height: 44,
             editable: false,
             panelWidth: 240,
-            panelHeight: 'auto',
             value: formatDMY(today()),
             formatter: formatDMY,
             parser: parseDMY,
             currentText: 'Hari ini',
             closeText: 'Tutup',
-            onSelect: function () { setError('tanggal_kembali', ''); updateLateInfo(); },
-            onShowPanel: function () { $(this).datebox('panel').closest('.combo-p').addClass('pg-combo-p'); }
+
+            onSelect: function () {
+                setError('tanggal_kembali', '');
+                updateLateInfo();
+            },
+
+            onShowPanel: function () {
+                $(this)
+                    .datebox('panel')
+                    .closest('.combo-p')
+                    .addClass('pg-combo-p');
+            }
         });
 
-        // Kondisi kamera (combobox)
+        // Kondisi kamera
         $('#pg-kondisi').combobox({
             width: '100%',
             height: 44,
@@ -424,11 +779,20 @@ function collectForm() {
             panelHeight: 'auto',
             data: KONDISI,
             value: 'baik',
-            onShowPanel: function () { $(this).combobox('panel').closest('.combo-p').addClass('pg-combo-p'); },
-            onSelect: function () { setError('kondisi', ''); }
+
+            onSelect: function () {
+                setError('kondisi', '');
+            },
+
+            onShowPanel: function () {
+                $(this)
+                    .combobox('panel')
+                    .closest('.combo-p')
+                    .addClass('pg-combo-p');
+            }
         });
 
-        // Denda (numberbox) - tidak boleh negatif
+        // Nominal denda
         $('#pg-denda').numberbox({
             width: '100%',
             height: 44,
@@ -438,19 +802,25 @@ function collectForm() {
             groupSeparator: '.',
             decimalSeparator: ',',
             value: 0,
-            onChange: function () { setError('denda', ''); }
+
+            onChange: function () {
+                setError('denda', '');
+            }
         });
 
-        // Catatan (textbox multiline)
+        // Catatan
         $('#pg-catatan').textbox({
             width: '100%',
             height: 100,
             multiline: true,
-            prompt: 'Tambahkan catatan kondisi…',
-            onChange: function () { setError('catatan', ''); }
+            prompt: 'Tambahkan catatan kondisi...',
+
+            onChange: function () {
+                setError('catatan', '');
+            }
         });
 
-        // Dialog konfirmasi (dialog)
+        // Dialog konfirmasi
         $('#pg-dialog').show().dialog({
             title: 'Konfirmasi pengembalian',
             width: 440,
@@ -460,33 +830,49 @@ function collectForm() {
             collapsible: false,
             minimizable: false,
             maximizable: false,
-            cls: 'pg-dialog',
             shadow: false,
-            openAnimation: 'fade',
-            closeAnimation: 'fade',
-            openDuration: 200,
-            closeDuration: 160,
             buttons: [
-                { text: 'Batal', handler: function () { if (!state.submitting) { $('#pg-dialog').dialog('close'); } } },
-                { text: 'Ya, Konfirmasi', handler: submitReturn }
+                {
+                    text: 'Batal',
+                    handler: function () {
+                        if (!state.submitting) {
+                            $('#pg-dialog').dialog('close');
+                        }
+                    }
+                },
+                {
+                    text: 'Ya, Konfirmasi',
+                    handler: submitReturn
+                }
             ]
         });
 
-        // EasyUI tidak meneruskan `cls` ke tombol dialog -> pasang class untuk styling CAMRENT
-        var $dlgButtons = $('#pg-dialog').dialog('dialog').find('.dialog-button .l-btn');
-        $dlgButtons.eq(0).addClass('pg-dlg-cancel');
-        $dlgButtons.eq(1).addClass('pg-dlg-ok');
+        // Class tombol dialog
+        const $dialogButtons = $('#pg-dialog')
+            .dialog('dialog')
+            .find('.dialog-button .l-btn');
 
-        // Pilih transaksi (delegasi event pada daftar)
+        $dialogButtons.eq(0).addClass('pg-dlg-cancel');
+        $dialogButtons.eq(1).addClass('pg-dlg-ok');
+
+        // Klik kartu transaksi
         $list.on('click', '.pg-trx', function () {
-            var id = Number($(this).data('id'));
-            var trx = state.list.filter(function (t) { return t.id_transaksi === id; })[0] || null;
+            const id = Number($(this).data('id'));
+
+            const trx = state.list.find(function (item) {
+                return Number(item.id_sewa) === id;
+            }) || null;
+
             selectTransaction(trx);
         });
 
+        // Tombol konfirmasi pengembalian
         $submit.on('click', openConfirm);
 
+        // Kondisi awal
         selectTransaction(null);
+
+        // Ambil daftar penyewaan
         loadList('');
     });
 

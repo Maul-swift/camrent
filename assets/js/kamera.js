@@ -1,24 +1,26 @@
-document.addEventListener('DOMContentLoaded', function () {
 
-    const root = document.getElementById('kameraPage');
+$(document).ready(function () {
 
-    if (!root) return;
+    const $root = $('#kameraPage');
+
+    // Hentikan jika halaman Data Kamera tidak sedang dibuka.
+    if (!$root.length) return;
 
     const API = 'api/kamera/';
 
-    const tableBody = document.getElementById('kameraTableBody');
-    const searchInput = document.getElementById('kameraSearch');
-    const categorySelect = document.getElementById('kategoriKamera');
+    const $tableBody = $('#kameraTableBody');
+    const $searchInput = $('#kameraSearch');
+    const $categorySelect = $('#kategoriKamera');
 
-    const modal = document.getElementById('kameraModal');
-    const form = document.getElementById('kameraForm');
+    const $modal = $('#kameraModal');
+    const $form = $('#kameraForm');
 
-    const modalTitle = document.getElementById('kameraModalTitle');
-    const modalError = document.getElementById('kameraModalError');
-    const alertBox = document.getElementById('kameraAlert');
+    const $modalTitle = $('#kameraModalTitle');
+    const $modalError = $('#kameraModalError');
+    const $alertBox = $('#kameraAlert');
 
-    const btnTambah = document.getElementById('btnTambahKamera');
-    const btnSimpan = document.getElementById('kameraBtnSimpan');
+    const $btnTambah = $('#btnTambahKamera');
+    const $btnSimpan = $('#kameraBtnSimpan');
 
     let cameraCache = [];
     let categories = [];
@@ -26,26 +28,40 @@ document.addEventListener('DOMContentLoaded', function () {
     let searchTimer;
 
     // ==================================
-    // REQUEST API
+    // REQUEST API MENGGUNAKAN AJAX
     // ==================================
 
-    async function requestAPI(url, options = {}) {
+    function requestAPI(url, options = {}) {
 
-        const response = await fetch(url, options);
+        return $.ajax({
+            url: url,
+            method: options.method || 'GET',
+            data: options.data || null,
+            processData: options.processData ?? true,
+            contentType: options.contentType ?? 'application/x-www-form-urlencoded; charset=UTF-8',
+            dataType: 'json'
+        }).then(function (result) {
 
-        let result;
+            if (!result.success) {
+                return $.Deferred().reject({
+                    responseJSON: result
+                }).promise();
+            }
 
-        try {
-            result = await response.json();
-        } catch (error) {
-            throw new Error('Respons server tidak valid.');
-        }
+            return result;
 
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || 'Terjadi kesalahan.');
-        }
+        }).catch(function (xhr) {
 
-        return result;
+            const message =
+                xhr.responseJSON?.message ||
+                'Terjadi kesalahan saat menghubungi server.';
+
+            return $.Deferred().reject(
+                new Error(message)
+            ).promise();
+
+        });
+
     }
 
     // ==================================
@@ -88,22 +104,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function showAlert(message, isError = false) {
 
-        alertBox.textContent = message;
-
-        alertBox.classList.toggle('error', isError);
-
-        alertBox.hidden = false;
+        $alertBox
+            .text(message)
+            .toggleClass('error', isError)
+            .prop('hidden', false);
 
     }
 
     function hideAlert() {
 
-        alertBox.hidden = true;
+        $alertBox.prop('hidden', true);
 
     }
 
     // ==================================
-    // MENGAMBIL KATEGORI
+    // MEMUAT KATEGORI
     // ==================================
 
     async function loadCategories() {
@@ -114,53 +129,56 @@ document.addEventListener('DOMContentLoaded', function () {
 
         categories = result.data || [];
 
-        categorySelect.innerHTML =
-            '<option value="">Pilih Kategori</option>';
+        $categorySelect.empty();
 
-        categories.forEach(function (category) {
+        $categorySelect.append(
+            $('<option>', {
+                value: '',
+                text: 'Pilih Kategori'
+            })
+        );
 
-            const option = document.createElement('option');
+        $.each(categories, function (index, category) {
 
-            option.value = category.id_kategori;
-
-            option.textContent = category.nama_kategori;
-
-            categorySelect.appendChild(option);
+            $categorySelect.append(
+                $('<option>', {
+                    value: category.id_kategori,
+                    text: category.nama_kategori
+                })
+            );
 
         });
 
     }
 
     // ==================================
-    // MENGAMBIL DATA KAMERA
+    // MEMUAT DATA KAMERA
     // ==================================
 
     async function loadCameras() {
 
-        tableBody.innerHTML = `
+        $tableBody.html(`
             <tr>
                 <td colspan="5" class="kamera-kosong">
                     Memuat data kamera...
                 </td>
             </tr>
-        `;
+        `);
 
         try {
 
-            const params = new URLSearchParams();
+            const keyword = $searchInput.val().trim();
 
-            const keyword = searchInput.value.trim();
-
-            if (keyword !== '') {
-                params.set('keyword', keyword);
-            }
-
-            if (selectedCategoryId !== '') {
-                params.set('id_kategori', selectedCategoryId);
-            }
+            const params = {
+                keyword: keyword,
+                id_kategori: selectedCategoryId
+            };
 
             const result = await requestAPI(
-                API + 'read.php?' + params.toString()
+                API + 'read.php',
+                {
+                    data: params
+                }
             );
 
             cameraCache = result.data || [];
@@ -169,13 +187,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            tableBody.innerHTML = `
+            $tableBody.html(`
                 <tr>
                     <td colspan="5" class="kamera-kosong">
                         ${escapeHTML(error.message)}
                     </td>
                 </tr>
-            `;
+            `);
 
         }
 
@@ -189,22 +207,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (cameraCache.length === 0) {
 
-            tableBody.innerHTML = `
+            $tableBody.html(`
                 <tr>
                     <td colspan="5" class="kamera-kosong">
                         Data kamera tidak ditemukan.
                     </td>
                 </tr>
-            `;
+            `);
 
             return;
         }
 
-        tableBody.innerHTML = cameraCache.map(function (kamera) {
+        const rows = cameraCache.map(function (kamera) {
 
             const id = Number(kamera.id_kamera);
             const stok = Number(kamera.stok_total);
-
             const kondisi = escapeHTML(kamera.kondisi);
 
             return `
@@ -284,16 +301,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
                             <div class="kamera-action-dropdown">
 
-                                <button type="button"
-                                        data-action="edit"
-                                        data-id="${id}">
+                                <button
+                                    type="button"
+                                    data-action="edit"
+                                    data-id="${id}"
+                                >
                                     Edit
                                 </button>
 
-                                <button type="button"
-                                        class="kamera-delete-action"
-                                        data-action="delete"
-                                        data-id="${id}">
+                                <button
+                                    type="button"
+                                    class="kamera-delete-action"
+                                    data-action="delete"
+                                    data-id="${id}"
+                                >
                                     Hapus
                                 </button>
 
@@ -308,62 +329,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
         }).join('');
 
+        $tableBody.html(rows);
+
     }
 
     // ==================================
     // FILTER KATEGORI
     // ==================================
 
-    document.querySelectorAll(
-        '#kameraPage [data-filter]'
-    ).forEach(function (button) {
+    $root.on('click', '[data-filter]', function () {
 
-        button.addEventListener('click', function () {
+        const $button = $(this);
 
-            document.querySelectorAll(
-                '#kameraPage [data-filter]'
-            ).forEach(function (item) {
+        const filter = $button.data('filter');
 
-                item.classList.remove('active');
+        let categoryId = '';
+
+        if (filter !== 'all') {
+
+            const category = categories.find(function (item) {
+
+                return item.nama_kategori.toLowerCase() ===
+                    String(filter).toLowerCase();
 
             });
 
-            button.classList.add('active');
+            if (!category) {
 
-            const filter = button.dataset.filter;
+                showAlert(
+                    'Kategori ' + filter + ' belum tersedia.',
+                    true
+                );
 
-            if (filter === 'all') {
-
-                selectedCategoryId = '';
-
-            } else {
-
-                const category = categories.find(function (item) {
-
-                    return item.nama_kategori.toLowerCase() ===
-                        filter.toLowerCase();
-
-                });
-
-                if (!category) {
-
-                    showAlert(
-                        'Kategori ' + filter + ' belum tersedia.',
-                        true
-                    );
-
-                    return;
-                }
-
-                selectedCategoryId = category.id_kategori;
-
+                return;
             }
 
-            hideAlert();
+            categoryId = category.id_kategori;
 
-            loadCameras();
+        }
 
-        });
+        selectedCategoryId = categoryId;
+
+        $root.find('[data-filter]').removeClass('active');
+
+        $button.addClass('active');
+
+        hideAlert();
+
+        loadCameras();
 
     });
 
@@ -371,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // PENCARIAN KAMERA
     // ==================================
 
-    searchInput.addEventListener('input', function () {
+    $searchInput.on('input', function () {
 
         clearTimeout(searchTimer);
 
@@ -384,79 +397,71 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ==================================
-    // MEMBUKA MODAL
+    // MEMBUKA MODAL TAMBAH / EDIT
     // ==================================
 
     function openModal(kamera = null) {
 
-        form.reset();
+        $form[0].reset();
 
-        modalError.hidden = true;
+        $modalError
+            .text('')
+            .prop('hidden', true);
 
-        document.getElementById('kameraId').value =
-            kamera ? kamera.id_kamera : '';
+        $('#kameraId').val(
+            kamera ? kamera.id_kamera : ''
+        );
 
         if (kamera) {
 
-            modalTitle.textContent = 'Edit Kamera';
+            $modalTitle.text('Edit Kamera');
 
-            btnSimpan.textContent = 'Simpan Perubahan';
+            $btnSimpan.text('Simpan Perubahan');
 
-            document.getElementById('namaKamera').value =
-                kamera.nama_kamera;
+            $('#namaKamera').val(kamera.nama_kamera);
 
-            document.getElementById('merekKamera').value =
-                kamera.merek;
+            $('#merekKamera').val(kamera.merek);
 
-            categorySelect.value = kamera.id_kategori;
+            $categorySelect.val(kamera.id_kategori);
 
-            document.getElementById('hargaKamera').value =
-                kamera.harga_sewa_harian;
+            $('#hargaKamera').val(kamera.harga_sewa_harian);
 
-            document.getElementById('stokKamera').value =
-                kamera.stok_total;
+            $('#stokKamera').val(kamera.stok_total);
 
-            document.getElementById('kondisiKamera').value =
-                kamera.kondisi;
+            $('#kondisiKamera').val(kamera.kondisi);
 
         } else {
 
-            modalTitle.textContent = 'Tambah Kamera';
+            $modalTitle.text('Tambah Kamera');
 
-            btnSimpan.textContent = 'Simpan Kamera';
+            $btnSimpan.text('Simpan Kamera');
 
         }
 
-        modal.hidden = false;
+        $modal.prop('hidden', false);
 
     }
 
-    // Tombol tambah
-    btnTambah.addEventListener('click', function () {
+    // Tombol tambah kamera
+    $btnTambah.on('click', function () {
 
         openModal();
 
     });
 
     // Tombol tutup dan batal
-    document.querySelectorAll('[data-modal-close]').forEach(
-        function (button) {
+    $(document).on('click', '[data-modal-close]', function () {
 
-            button.addEventListener('click', function () {
+        $modal.prop('hidden', true);
 
-                modal.hidden = true;
-
-            });
-
-        }
-    );
+    });
 
     // Klik area luar modal
-    modal.addEventListener('click', function (event) {
+    $modal.on('click', function (event) {
 
-        if (event.target === modal) {
+        if (event.target === this) {
 
-            modal.hidden = true;
+            $modal.prop('hidden', true);
 
         }
 
@@ -466,21 +471,23 @@ document.addEventListener('DOMContentLoaded', function () {
     // SIMPAN DAN UPDATE KAMERA
     // ==================================
 
-    form.addEventListener('submit', async function (event) {
+    $form.on('submit', async function (event) {
 
         event.preventDefault();
 
-        const id = document.getElementById('kameraId').value;
+        const id = $('#kameraId').val();
 
         const endpoint = id ? 'update.php' : 'create.php';
 
-        const formData = new FormData(form);
+        const formData = new FormData($form[0]);
 
-        btnSimpan.disabled = true;
+        $btnSimpan
+            .prop('disabled', true)
+            .text('Menyimpan...');
 
-        btnSimpan.textContent = 'Menyimpan...';
-
-        modalError.hidden = true;
+        $modalError
+            .text('')
+            .prop('hidden', true);
 
         try {
 
@@ -488,11 +495,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 API + endpoint,
                 {
                     method: 'POST',
-                    body: formData
+                    data: formData,
+                    processData: false,
+                    contentType: false
                 }
             );
 
-            modal.hidden = true;
+            $modal.prop('hidden', true);
 
             showAlert(result.message);
 
@@ -500,17 +509,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            modalError.textContent = error.message;
-
-            modalError.hidden = false;
+            $modalError
+                .text(error.message)
+                .prop('hidden', false);
 
         } finally {
 
-            btnSimpan.disabled = false;
-
-            btnSimpan.textContent = id
-                ? 'Simpan Perubahan'
-                : 'Simpan Kamera';
+            $btnSimpan
+                .prop('disabled', false)
+                .text(
+                    id ? 'Simpan Perubahan' : 'Simpan Kamera'
+                );
 
         }
 
@@ -520,35 +529,29 @@ document.addEventListener('DOMContentLoaded', function () {
     // AKSI EDIT DAN HAPUS
     // ==================================
 
-    tableBody.addEventListener('click', async function (event) {
+    $tableBody.on('click', '[data-menu-toggle]', function (event) {
 
-        const toggle = event.target.closest('[data-menu-toggle]');
+        event.stopPropagation();
 
-        if (toggle) {
+        const $menu = $(this).closest('.kamera-action-menu');
 
-            const menu = toggle.closest('.kamera-action-menu');
+        $('.kamera-action-menu.open')
+            .not($menu)
+            .removeClass('open');
 
-            document.querySelectorAll(
-                '.kamera-action-menu.open'
-            ).forEach(function (item) {
+        $menu.toggleClass('open');
 
-                if (item !== menu) {
-                    item.classList.remove('open');
-                }
+    });
 
-            });
+    $tableBody.on('click', '[data-action]', async function (event) {
 
-            menu.classList.toggle('open');
+        event.stopPropagation();
 
-            return;
+        const $button = $(this);
 
-        }
+        const id = Number($button.data('id'));
 
-        const actionButton = event.target.closest('[data-action]');
-
-        if (!actionButton) return;
-
-        const id = Number(actionButton.dataset.id);
+        const action = $button.data('action');
 
         const kamera = cameraCache.find(function (item) {
 
@@ -557,8 +560,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         if (!kamera) return;
-
-        const action = actionButton.dataset.action;
 
         if (action === 'edit') {
 
@@ -587,7 +588,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     API + 'delete.php',
                     {
                         method: 'POST',
-                        body: formData
+                        data: formData,
+                        processData: false,
+                        contentType: false
                     }
                 );
 
@@ -605,29 +608,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
-    // Menutup dropdown jika klik di luar
-    document.addEventListener('click', function (event) {
+    // ==================================
+    // MENUTUP DROPDOWN JIKA KLIK DI LUAR
+    // ==================================
 
-        if (!event.target.closest('.kamera-action-menu')) {
+    $(document).on('click', function (event) {
 
-            document.querySelectorAll(
-                '.kamera-action-menu.open'
-            ).forEach(function (menu) {
+        if (!$(event.target).closest('.kamera-action-menu').length) {
 
-                menu.classList.remove('open');
-
-            });
+            $('.kamera-action-menu.open').removeClass('open');
 
         }
 
     });
 
-    // Tutup modal menggunakan Escape
-    document.addEventListener('keydown', function (event) {
+    // ==================================
+    // MENUTUP MODAL DENGAN ESCAPE
+    // ==================================
+
+    $(document).on('keydown', function (event) {
 
         if (event.key === 'Escape') {
 
-            modal.hidden = true;
+            $modal.prop('hidden', true);
 
         }
 
@@ -647,13 +650,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            tableBody.innerHTML = `
+            $tableBody.html(`
                 <tr>
                     <td colspan="5" class="kamera-kosong">
                         ${escapeHTML(error.message)}
                     </td>
                 </tr>
-            `;
+            `);
 
         }
 

@@ -83,7 +83,6 @@ $catatanDb  = $rusak
     ? '[' . $kondisi['label'] . ']' . ($catatan !== '' ? ' ' . $catatan : '')
     : ($catatan !== '' ? $catatan : null);
 
-$pdo = db();
 
 try {
     $pdo->beginTransaction();

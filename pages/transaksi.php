@@ -1,8 +1,7 @@
 <?php
 // Halaman Transaksi Sewa CAMRENT. Data pelanggan/kamera/riwayat berasal dari API database.
 ?>
-<link rel="stylesheet" href="assets/easyui/themes/material-blue/easyui.css">
-<link rel="stylesheet" href="assets/easyui/themes/icon.css">
+
 <link rel="stylesheet" href="assets/css/transaksi.css">
 
 <div class="content-header transaction-heading">
@@ -199,6 +198,3 @@
     </div>
 </div>
 
-<script src="assets/jquery/jquery.min.js"></script>
-<script src="assets/easyui/jquery.easyui.min.js"></script>
-<script src="assets/js/transaksi.js"></script>
